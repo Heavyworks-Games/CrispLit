@@ -6,6 +6,11 @@ namespace Crisp.Rendering
     {
         const string ResourcePath = "CrispDFG";
 
+        // Strong reference so Resources.UnloadUnusedAssets can't evict the LUT;
+        // the shader global alone doesn't keep it alive, and _CrispDFGBound would
+        // stay 1 while the sampler falls back to Unity's default gray texture.
+        static Texture2D s_Lut;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void BindRuntime() => Bind();
 
@@ -16,10 +21,10 @@ namespace Crisp.Rendering
 
         public static void Bind()
         {
-            var lut = Resources.Load<Texture2D>(ResourcePath);
-            if (lut != null)
+            s_Lut = Resources.Load<Texture2D>(ResourcePath);
+            if (s_Lut != null)
             {
-                Shader.SetGlobalTexture("_CrispDFG", lut);
+                Shader.SetGlobalTexture("_CrispDFG", s_Lut);
                 Shader.SetGlobalFloat("_CrispDFGBound", 1f);
             }
             else

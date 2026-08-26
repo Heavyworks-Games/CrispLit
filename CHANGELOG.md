@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- `CrispDFGBinder` now holds a strong reference to the DFG LUT. `Resources.UnloadUnusedAssets`
+  could evict the texture while `_CrispDFGBound` stayed at 1, so the shader sampled Unity's
+  default gray texture instead: every material went uniformly hazy, metals and dielectrics alike.
+- The bundled `CrispDFG.asset` object name was still `ChooDFG` from before the rename.
+
 ## 1.1.0
 
 Deferred renderer support. `Crisp/Lit` previously declared its lit pass as `UniversalForward`,
