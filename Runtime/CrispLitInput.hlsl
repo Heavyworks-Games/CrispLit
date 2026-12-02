@@ -16,6 +16,8 @@ half4 _EmissionColor;
 half _Cutoff;
 half _Smoothness;
 half _Metallic;
+half _MaskMetallicMin;
+half _MaskSmoothnessMin;
 half _BumpScale;
 half _OcclusionStrength;
 half _SpecAAVariance;
@@ -27,11 +29,16 @@ CBUFFER_END
 // MADS mask map (same packing as HDRP): R = Metallic, G = AO, B = Detail mask (reserved), A = Smoothness
 TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
 
+// With a mask map the channel is remapped from [0,1] to [Mask*Min, slider], so a badly authored map can be
+// pushed glossier/more metallic without editing the texture. Min = 0 is the old "map * slider" behaviour.
+half RemapMetallic(half mask)   { return lerp(_MaskMetallicMin, _Metallic, mask); }
+half RemapSmoothness(half mask) { return lerp(_MaskSmoothnessMin, _Smoothness, mask); }
+
 half4 SampleMetallicSpecGloss(float2 uv, half albedoAlpha)
 {
 #if defined(_MASKMAP)
     half4 mads = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, uv);
-    return half4(mads.r * _Metallic, half(0.0), half(0.0), mads.a * _Smoothness);
+    return half4(RemapMetallic(mads.r), half(0.0), half(0.0), RemapSmoothness(mads.a));
 #else
     return half4(_Metallic, half(0.0), half(0.0), _Smoothness);
 #endif
@@ -50,9 +57,9 @@ inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfa
 
 #if defined(_MASKMAP)
     half4 mads = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, uv);
-    outSurfaceData.metallic = mads.r * _Metallic;
+    outSurfaceData.metallic = RemapMetallic(mads.r);
     outSurfaceData.occlusion = LerpWhiteTo(mads.g, _OcclusionStrength);
-    outSurfaceData.smoothness = mads.a * _Smoothness;
+    outSurfaceData.smoothness = RemapSmoothness(mads.a);
 #else
     outSurfaceData.metallic = _Metallic;
     outSurfaceData.occlusion = half(1.0);

@@ -126,9 +126,11 @@ The channel layout matches HDRP's, so existing HDRP mask maps work unchanged:
 | B | Unused (reserved for detail masking) |
 | A | Smoothness |
 
-The `Metallic` and `Smoothness` sliders multiply the mask, so leaving both at 1 uses the texture
-as authored. `AO Strength` only appears when a mask map is assigned, because that is where the
-occlusion data comes from.
+With a mask map assigned, `Metallic` and `Smoothness` become min-max ranges: the channel's 0..1 is
+remapped onto `[min, max]`. The defaults (0 and 1) use the texture as authored. Raise the minimum
+to make a poorly authored map glossier or more metallic everywhere without editing the texture,
+or set min equal to max to ignore the channel. `AO Strength` only appears when a mask map is
+assigned, because that is where the occlusion data comes from.
 
 ### Converting existing materials
 

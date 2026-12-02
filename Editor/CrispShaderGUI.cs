@@ -201,10 +201,21 @@ namespace Crisp.Rendering.Editor
                     new GUIContent("Mask Map", "MADS: R=Metallic, G=AO, B=Detail, A=Smoothness"), maskMap);
 
                 EditorGUI.indentLevel++;
-                materialEditor.ShaderProperty(metallic, "Metallic");
-                materialEditor.ShaderProperty(smoothness, "Smoothness");
                 if (maskMap.textureValue != null)
+                {
+                    // Map channel 0..1 is remapped to [min, max]; raise min to make a poorly authored map glossier
+                    // or more metallic everywhere, set min = max to ignore the channel entirely.
+                    RemapRange(FindProperty("_MaskMetallicMin", props), metallic,
+                        new GUIContent("Metallic Remap", "Mask R (0..1) is remapped to [min, max]."));
+                    RemapRange(FindProperty("_MaskSmoothnessMin", props), smoothness,
+                        new GUIContent("Smoothness Remap", "Mask A (0..1) is remapped to [min, max]."));
                     materialEditor.ShaderProperty(occlusion, "AO Strength");
+                }
+                else
+                {
+                    materialEditor.ShaderProperty(metallic, "Metallic");
+                    materialEditor.ShaderProperty(smoothness, "Smoothness");
+                }
                 EditorGUI.indentLevel--;
 
                 materialEditor.TexturePropertySingleLine(new GUIContent("Normal Map"), bumpMap,
@@ -264,6 +275,46 @@ namespace Crisp.Rendering.Editor
             value = (T)EditorGUILayout.EnumPopup(label, value);
             if (EditorGUI.EndChangeCheck())
                 prop.floatValue = Convert.ToInt32(value);
+            MaterialEditor.EndProperty();
+        }
+
+        // One row: [min field] [min-max slider] [max field], both properties undoable/multi-edit aware.
+        internal static void RemapRange(MaterialProperty minProp, MaterialProperty maxProp, GUIContent label)
+        {
+            MaterialEditor.BeginProperty(minProp);
+            MaterialEditor.BeginProperty(maxProp);
+
+            float min = minProp.floatValue, max = maxProp.floatValue;
+            bool mixed = minProp.hasMixedValue || maxProp.hasMixedValue;
+
+            var rect = EditorGUILayout.GetControlRect();
+            rect = EditorGUI.PrefixLabel(rect, label);
+            int indent = EditorGUI.indentLevel;
+            EditorGUI.indentLevel = 0;
+
+            const float fieldWidth = 40f, gap = 4f;
+            var minRect = new Rect(rect.x, rect.y, fieldWidth, rect.height);
+            var maxRect = new Rect(rect.xMax - fieldWidth, rect.y, fieldWidth, rect.height);
+            var sliderRect = new Rect(minRect.xMax + gap, rect.y, maxRect.x - minRect.xMax - 2f * gap, rect.height);
+
+            EditorGUI.showMixedValue = mixed;
+            EditorGUI.BeginChangeCheck();
+            min = EditorGUI.FloatField(minRect, min);
+            EditorGUI.MinMaxSlider(sliderRect, ref min, ref max, 0f, 1f);
+            max = EditorGUI.FloatField(maxRect, max);
+            if (EditorGUI.EndChangeCheck())
+            {
+                // Only write the end that moved, so multi-editing doesn't flatten the other one.
+                min = Mathf.Clamp01(min);
+                max = Mathf.Clamp01(max);
+                if (max != maxProp.floatValue) maxProp.floatValue = max;
+                min = Mathf.Min(min, max);
+                if (min != minProp.floatValue) minProp.floatValue = min;
+            }
+            EditorGUI.showMixedValue = false;
+
+            EditorGUI.indentLevel = indent;
+            MaterialEditor.EndProperty();
             MaterialEditor.EndProperty();
         }
 

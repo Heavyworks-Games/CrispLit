@@ -14,6 +14,9 @@ Shader "Crisp/Lit"
         _Metallic("Metallic", Range(0.0, 1.0)) = 0.0
         _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.5
         _OcclusionStrength("AO Strength", Range(0.0, 1.0)) = 1.0
+        // Mask map only: lower end of the remap; _Metallic/_Smoothness are the upper end.
+        _MaskMetallicMin("Mask Metallic Min", Range(0.0, 1.0)) = 0.0
+        _MaskSmoothnessMin("Mask Smoothness Min", Range(0.0, 1.0)) = 0.0
 
         _BumpScale("Normal Scale", Float) = 1.0
         [Normal] _BumpMap("Normal Map", 2D) = "bump" {}
