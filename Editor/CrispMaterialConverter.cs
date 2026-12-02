@@ -25,7 +25,7 @@ namespace Crisp.Rendering.Editor
         static void ConvertScene()
         {
             var found = new HashSet<Material>();
-            foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
             {
                 foreach (var mat in renderer.sharedMaterials)
                 {

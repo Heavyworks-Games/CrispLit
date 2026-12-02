@@ -91,7 +91,7 @@ drawing conclusions about your frame budget.
 
 ## Installation
 
-Unity 6.3 (6000.3) or newer with URP 17.3. In the Package Manager, choose *Install package from
+Unity 6.6 (6000.6) or newer with URP 17.6. In the Package Manager, choose *Install package from
 git URL* and enter:
 
 ```

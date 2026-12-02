@@ -3,7 +3,7 @@
   "version": "1.1.1",
   "displayName": "Crisp Lit",
   "description": "A drop-in replacement for URP's Lit shader with a full-quality BRDF: height-correlated Smith visibility, real Schlick Fresnel, multiscatter energy compensation, Disney diffuse, specular occlusion and geometric specular anti-aliasing. Uses URP's own lighting API and keyword set, so shadows, Forward+, decals, SSAO, lightmaps and probe volumes keep working.",
-  "unity": "6000.3",
+  "unity": "6000.6",
   "keywords": [
     "urp",
     "shader",
@@ -16,6 +16,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "com.unity.render-pipelines.universal": "17.3.0"
+    "com.unity.render-pipelines.universal": "17.6.0"
   }
 }

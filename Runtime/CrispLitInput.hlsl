@@ -27,6 +27,16 @@ CBUFFER_END
 // MADS mask map (same packing as HDRP): R = Metallic, G = AO, B = Detail mask (reserved), A = Smoothness
 TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
 
+half4 SampleMetallicSpecGloss(float2 uv, half albedoAlpha)
+{
+#if defined(_MASKMAP)
+    half4 mads = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, uv);
+    return half4(mads.r * _Metallic, half(0.0), half(0.0), mads.a * _Smoothness);
+#else
+    return half4(_Metallic, half(0.0), half(0.0), _Smoothness);
+#endif
+}
+
 // This name is the contract URP's shared pass files (LitMetaPass, LitDepthNormalsPass) expect,
 // which is what lets those passes be included rather than forked.
 inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfaceData)
