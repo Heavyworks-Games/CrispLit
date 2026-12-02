@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+Requires Unity 6.6 (6000.6) and URP 17.6.
+
+- **New: `Crisp/Window`**, a procedural building window - frame, glass, grille, curtains or blinds
+  and an interior-mapped room behind it, with no textures. The mesh supplies window coordinates in
+  UV3/UV4; see the README.
+- **Mask map remap.** With a mask map, metallic and smoothness are remapped onto a `[min, max]`
+  range instead of multiplied by the slider, so a poorly authored map can be pushed glossier or
+  more metallic. Min defaults to 0, which matches the old result.
+- **Specular AA no longer glosses up every surface.** The filtered roughness was converted back to
+  smoothness as if it were perceptual roughness, raising smoothness even with zero variance
+  (0.3 became 0.51). It also now filters the normal-mapped normal rather than the vertex normal,
+  which missed the detail that actually sparkles.
+- Keyword blocks resynced with URP 17.6 Lit: screen-space reflections, full soft-shadow quality
+  set and foveated rendering in the GBuffer pass, smoothness written by the depth-normals prepass
+  for SSR, precomputed velocity in the motion-vector passes.
+
 ## 1.1.1
 
 - `CrispDFGBinder` now holds a strong reference to the DFG LUT. `Resources.UnloadUnusedAssets`
