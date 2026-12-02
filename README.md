@@ -132,6 +132,28 @@ to make a poorly authored map glossier or more metallic everywhere without editi
 or set min equal to max to ignore the channel. `AO Strength` only appears when a mask map is
 assigned, because that is where the occlusion data comes from.
 
+### Procedural windows
+
+`Crisp/Window` draws a building window without textures: frame, mullions and transom, glass with
+dirt and per-pane tilt, an optional iron grille, curtains or blinds, and the room behind it
+(interior mapping, with furniture, a ceiling lamp and the light from outside). Every window rolls
+its own variation from its position in the world, so repeated buildings do not repeat. Fine
+patterns are box-filtered against the pixel footprint, so they fade instead of shimmering. It
+uses the same lighting and passes as `Crisp/Lit`.
+
+The shader needs to know where in its window each pixel is, so the mesh must carry:
+
+| Channel | Content |
+| --- | --- |
+| UV3 (`TEXCOORD3`) `xy` | position across the window, 0..1 (x along it, y up) |
+| UV3 (`TEXCOORD3`) `zw` | the window's width and height in metres |
+| UV4 (`TEXCOORD4`) `xyz` | the window's centre in object space (seeds its variation) |
+
+Author these in your DCC tool or fill them in an `AssetPostprocessor`; the package does not
+generate them. `_EmissionColor` is the night light: drive it from a day-night script and its
+luminance lights the rooms. `Average Colour/Metallic/Smoothness` are what the GBuffer and the
+lightmapper see.
+
 ### Converting existing materials
 
 Two entries under `Tools/Crisp`:
