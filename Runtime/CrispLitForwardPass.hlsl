@@ -192,10 +192,6 @@ void CrispLitPassFragment(
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
 
-#if !defined(_SPECULARAA_OFF)
-    surfaceData.smoothness = CrispApplySpecularAA(input.normalWS, surfaceData.smoothness, _SpecAAVariance, _SpecAAThreshold);
-#endif
-
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
 #endif
@@ -203,6 +199,12 @@ void CrispLitPassFragment(
     InputData inputData;
     InitializeInputData(input, surfaceData.normalTS, inputData);
     SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));
+
+#if !defined(_SPECULARAA_OFF)
+    // The normal-mapped normal: the vertex normal hardly changes across a flat wall, so the filter
+    // missed the normal map's detail, the part that sparkles once it is finer than a pixel.
+    surfaceData.smoothness = CrispApplySpecularAA(inputData.normalWS, surfaceData.smoothness, _SpecAAVariance, _SpecAAThreshold);
+#endif
 
 #if defined(_DBUFFER)
     ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);

@@ -147,7 +147,9 @@ half CrispApplySpecularAA(half3 geometricNormalWS, half perceptualSmoothness, ha
     float roughness = PerceptualRoughnessToRoughness(perceptualRoughness);
     float filteredRoughness2 = saturate(roughness * roughness + kernelRoughness2);
     float filteredRoughness = sqrt(filteredRoughness2);
-    return PerceptualRoughnessToPerceptualSmoothness(filteredRoughness);
+    // Back through perceptual roughness (its square root): taken as perceptual, the roughness
+    // turned every surface glossier than authored even with no variance at all (0.3 -> 0.51).
+    return PerceptualRoughnessToPerceptualSmoothness(RoughnessToPerceptualRoughness(filteredRoughness));
 }
 
 #endif
